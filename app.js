@@ -36,6 +36,7 @@ let reveal;
 let sparkle;
 
 function show(section) {
+  document.body.dataset.view = section;
   for (const element of document.querySelectorAll('main section')) {
     element.hidden = element.id !== section;
   }
@@ -53,9 +54,9 @@ function show(section) {
   let left = true;
   function burst() {
     const [width, , ground] = fireworks.size;
-    const scale = width < 620 ? 0.48 : 0.75;
-    const x = left ? 0.14 : 0.86;
-    fireworks.launch(width * x, ground * (left ? 0.32 : 0.43),
+    const scale = width < 620 ? 0.38 : 0.66;
+    const x = left ? 0.21 : 0.79;
+    fireworks.launch(width * x, ground * (left ? 0.23 : 0.26),
       left ? 'willow' : 'twin', fireworks.colors.GOLD, 0, null, scale);
     left = !left;
   }
@@ -71,7 +72,8 @@ async function begin(data, editing = false) {
   const session = run;
   const name = byId('name');
   name.textContent = wish.to;
-  name.classList.toggle('long', wish.to.length > 10);
+  name.classList.toggle('long', wish.to.length > 6);
+  name.classList.toggle('compact', wish.to.length > 20);
   name.classList.remove('lit');
   byId('read').hidden = !lessMotion.matches;
   if (lessMotion.matches) {
@@ -96,13 +98,17 @@ function letter(index) {
     [wish.second ? '' : 'একটু সময় তোমার হোক', wish.second || 'নতুন বছরের কোনো এক অলস বিকেলে ফোনটা সরিয়ে রেখো। জানালার পাশে বসে চা খেয়ো। সেদিন কারও তাড়া থাকবে না, তোমারও না। এমন অনেক বিকেল আসুক।'],
     ['প্রিয় ' + wish.to + ',', wish.message || defaultMessage]
   ];
-  byId('number').textContent = ['✦ প্রথম চিঠি ✦', '✦ দ্বিতীয় চিঠি ✦', '✦ শেষ চিঠি ✦'][index];
+  byId('number').textContent = ['প্রথম চিঠি', 'দ্বিতীয় চিঠি', 'শেষ চিঠি'][index];
+  document.querySelectorAll('.markers i').forEach((dot, position) => {
+    dot.classList.toggle('selected', position === index);
+  });
   byId('subject').textContent = notes[index][0];
   byId('note').textContent = notes[index][1];
   byId('signature').textContent = index === 2 && wish.from ? 'ইতি, ' + wish.from : '';
   byId('previous').hidden = index === 0;
   byId('next').textContent = index === 2 ? 'আকাশে ফিরে চলো ✦' : 'পরের চিঠি →';
   show('letters');
+  document.querySelector('.writing').scrollTop = 0;
   if (!lessMotion.matches) {
     document.querySelector('article').animate([
       { transform: 'translateY(30px) rotate(-3deg)', opacity: 0 },
@@ -244,6 +250,7 @@ byId('share').onclick = async () => {
   }
 };
 byId('read').onclick = () => letter(0);
+byId('close-letter').onclick = () => begin(wish, preview);
 byId('previous').onclick = () => letter(page - 1);
 byId('next').onclick = () => page === 2 ? finish() : letter(page + 1);
 byId('replay').onclick = () => begin(wish, preview);
@@ -260,7 +267,8 @@ byId('sound').onclick = (event) => {
   const button = event.currentTarget;
   const enabled = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(enabled));
-  button.textContent = enabled ? 'শব্দ বন্ধ' : 'শব্দ চালু';
+  button.title = enabled ? 'শব্দ বন্ধ' : 'শব্দ চালু';
+  button.setAttribute('aria-label', button.title);
   fireworks.sound.set(enabled);
 };
 fireworks.loop(false);

@@ -6,36 +6,41 @@
   <meta name="theme-color" content="#190c10">
   <meta name="description" content="তারাভরা আকাশে প্রিয়জনের নাম আর নতুন বছরের তিনটি চিঠি।">
   <link rel="preload" href="assets/solaimanlipi-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <title>বর্ষবরণ ২০২৭ — নববর্ষের শুভেচ্ছা</title>
 </head>
-<body>
+<body data-view="welcome">
   <div class="night" aria-hidden="true">
-    <canvas id="scene"></canvas>
     <canvas id="fx"></canvas>
   </div>
   <header>
-    <span>✦ বর্ষবরণ ২০২৭</span>
-    <button id="sound" aria-pressed="false">শব্দ চালু</button>
+    <button id="sound" aria-pressed="false" aria-label="শব্দ চালু" title="শব্দ চালু"></button>
   </header>
   <main>
     <section id="welcome" class="stationery">
       <p class="ornament">তোমার জন্য তিনটি চিঠি</p>
-      <h1>শুভ নববর্ষ<br><span>২০২৭</span></h1>
-      <button class="button primary" id="compose">শুভেচ্ছা লিখুন <span>↗</span></button>
+      <h1>শুভ নববর্ষ<span>২০২৭</span></h1>
+      <button class="button primary" id="compose">শুভেচ্ছা লিখুন</button>
       <p id="notice" role="status"></p><button class="link" id="demo">একটি নমুনা দেখুন</button>
     </section>
     <section id="opening" hidden>
       <p class="ornament">আজকের আকাশ তোমার</p>
       <h2 id="name"></h2>
-      <button class="button primary" id="read">প্রথম চিঠি খোলো ✧</button>
+      <p class="year">শুভ নববর্ষ ২০২৭</p>
+      <button class="button primary" id="read">প্রথম চিঠি খোলো</button>
     </section>
     <section id="letters" hidden>
       <article class="dialog-body" aria-live="polite">
+        <button class="close" id="close-letter" aria-label="চিঠি বন্ধ করুন">×</button>
         <p class="edition" id="number"></p>
         <h2 id="subject"></h2>
-        <p id="note"></p>
-        <p id="signature"></p>
+        <div class="rule" aria-hidden="true">❧ ✦ ❧</div>
+        <div class="writing" tabindex="0">
+          <p id="note"></p>
+          <p id="signature"></p>
+          <div class="heart" aria-hidden="true">♥</div>
+        </div>
+        <div class="markers" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="dialog-actions">
           <button class="button button-outline" id="previous">আগের চিঠি</button>
           <button class="button button-wine" id="next">পরের চিঠি</button>
@@ -84,7 +89,7 @@
     </div>
   </dialog>
 
-  <script src="fireworks.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="fireworks.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>
