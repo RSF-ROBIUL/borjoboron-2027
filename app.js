@@ -12,12 +12,16 @@ const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const defaultMessage = 'নতুন বছর তোমার জীবনে বয়ে আনুক সুখ, শান্তি আর নতুন স্বপ্নের সাহস। প্রতিটি দিন হোক আপন মানুষদের সঙ্গে আনন্দে ভরা।\n\nশুভ নববর্ষ ২০২৭!';
 const fontReady = document.fonts.load('700 48px SolaimanLipi', 'শুভ নববর্ষ ২০২৭').catch(() => []);
 
-// নাম ও বার্তা ঠিকানার # অংশে থাকে।
-const fields = ['to', 'from', 'message'];
-const limits = { to: 36, from: 36, message: 240 };
+const site = 'https://chithi27.pages.dev/';
+const online = ['chithi27.pages.dev', 'rsf-robiul.github.io'].includes(location.hostname);
+byId('storage').hidden = !online;
+const saved = new Map();
+let navigation = 0;
+const fields = ['to', 'from', 'first', 'second', 'message'];
+const limits = { to: 36, from: 36, first: 1000, second: 1000, message: 1000 };
 function normalize(value, key) {
   const text = (value || '').toWellFormed();
-  return (key === 'message' ? text : text.replace(/\s+/g, ' ')).trim().slice(0, limits[key]).toWellFormed();
+  return (limits[key] === 1000 ? text : text.replace(/\s+/g, ' ')).trim().slice(0, limits[key]).toWellFormed();
 }
 function readWish() {
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -88,8 +92,8 @@ async function begin(data, editing = false) {
 function letter(index) {
   page = index;
   const notes = [
-    ['ফেলে আসা দিনগুলো', 'পুরোনো বছরের কিছু দিন হয়তো আবার ফিরে পেতে ইচ্ছে করে। আর কিছু দিন পেরিয়ে এসেছ বলেই আজ একটু স্বস্তি লাগে। দুটোই থাকুক এই চিঠির ভাঁজে।'],
-    ['একটু সময় তোমার হোক', 'নতুন বছরের কোনো এক অলস বিকেলে ফোনটা সরিয়ে রেখো। জানালার পাশে বসে চা খেয়ো। সেদিন কারও তাড়া থাকবে না, তোমারও না। এমন অনেক বিকেল আসুক।'],
+    [wish.first ? '' : 'ফেলে আসা দিনগুলো', wish.first || 'পুরোনো বছরের কিছু দিন হয়তো আবার ফিরে পেতে ইচ্ছে করে। আর কিছু দিন পেরিয়ে এসেছ বলেই আজ একটু স্বস্তি লাগে। দুটোই থাকুক এই চিঠির ভাঁজে।'],
+    [wish.second ? '' : 'একটু সময় তোমার হোক', wish.second || 'নতুন বছরের কোনো এক অলস বিকেলে ফোনটা সরিয়ে রেখো। জানালার পাশে বসে চা খেয়ো। সেদিন কারও তাড়া থাকবে না, তোমারও না। এমন অনেক বিকেল আসুক।'],
     ['প্রিয় ' + wish.to + ',', wish.message || defaultMessage]
   ];
   byId('number').textContent = ['✦ প্রথম চিঠি ✦', '✦ দ্বিতীয় চিঠি ✦', '✦ শেষ চিঠি ✦'][index];
@@ -114,8 +118,29 @@ function finish() {
   if (!lessMotion.matches) fireworks.salvo(5);
 }
 
-function route() {
+async function route() {
+  const ticket = ++navigation;
   composer.close();
+  const id = new URLSearchParams(location.search).get('w');
+  const notice = byId('notice');
+  notice.textContent = '';
+  if (id && online && !location.hash) {
+    show('welcome');
+    notice.textContent = 'চিঠি খোলা হচ্ছে…';
+    try {
+      if (!/^[a-f0-9]{16}$/.test(id)) throw new Error();
+      const response = await fetch(site + 'api/wish?id=' + id);
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (ticket !== navigation) return;
+      notice.textContent = '';
+      saved.set(JSON.stringify(data), Promise.resolve(site + '?w=' + id));
+      begin(data);
+    } catch {
+      if (ticket === navigation) notice.textContent = 'চিঠি খোলা যায়নি। লিংকটি যাচাই করে একটু পরে আবার খুলুন।';
+    }
+    return;
+  }
   const data = readWish();
   if (data.to) begin(data);
   else show('welcome');
@@ -124,7 +149,25 @@ function compose() {
   composer.showModal();
   form.elements.to.focus();
 }
-function urlFor(data) {
+async function urlFor(data) {
+  if (online) {
+    const body = JSON.stringify(data);
+    if (!saved.has(body)) {
+      const pending = fetch(site + 'api/wish', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+      }).then(async response => {
+        if (!response.ok) throw new Error();
+        const { id } = await response.json();
+        if (!/^[a-f0-9]{16}$/.test(id)) throw new Error();
+        return site + '?w=' + id;
+      }).catch(error => {
+        saved.delete(body);
+        throw error;
+      });
+      saved.set(body, pending);
+    }
+    return saved.get(body);
+  }
   const url = new URL(location.href);
   url.hash = new URLSearchParams(Object.entries(data).filter(([, value]) => value));
   return url.href;
@@ -161,11 +204,25 @@ form.addEventListener('input', () => {
   form.elements.to.setCustomValidity('');
   byId('share-result').hidden = true;
 });
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const draft = readDraft();
   if (!draft) return;
-  shareLink.value = urlFor(draft);
+  const progress = byId('progress');
+  const submit = form.querySelector('[type=submit]');
+  submit.disabled = true;
+  progress.textContent = 'লিংক তৈরি হচ্ছে…';
+  try {
+    const link = await urlFor(draft);
+    progress.textContent = '';
+    if (fields.some(key => normalize(form.elements[key].value, key) !== draft[key])) return;
+    shareLink.value = link;
+  } catch {
+    progress.textContent = 'লিংক তৈরি হয়নি। আবার চেষ্টা করুন।';
+    return;
+  } finally {
+    submit.disabled = false;
+  }
   byId('share-result').hidden = false;
   shareStatus.textContent = location.protocol === 'file:' ? 'স্থানীয় লিংক। পাঠানোর জন্য লাইভ সাইটে খুলুন।' : '';
   shareLink.focus();
@@ -177,13 +234,21 @@ byId('preview-gift').onclick = () => {
 };
 byId('copy-link').onclick = () => share(shareLink.value, shareStatus, true);
 byId('send').onclick = () => share(shareLink.value, shareStatus);
-byId('share').onclick = () => share(urlFor(wish), byId('status'));
+byId('share').onclick = async () => {
+  const status = byId('status');
+  status.textContent = 'লিংক তৈরি হচ্ছে…';
+  try {
+    await share(await urlFor(wish), status);
+  } catch {
+    status.textContent = 'লিংক তৈরি হয়নি। আবার চেষ্টা করুন।';
+  }
+};
 byId('read').onclick = () => letter(0);
 byId('previous').onclick = () => letter(page - 1);
 byId('next').onclick = () => page === 2 ? finish() : letter(page + 1);
 byId('replay').onclick = () => begin(wish, preview);
 byId('back').onclick = () => {
-  if (!preview && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (!preview) history.replaceState(null, '', location.pathname);
   show('welcome');
   if (preview) compose();
 };

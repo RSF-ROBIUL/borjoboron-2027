@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#190c10">
   <meta name="description" content="তারাভরা আকাশে প্রিয়জনের নাম আর নতুন বছরের তিনটি চিঠি।">
   <link rel="preload" href="assets/solaimanlipi-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <title>বর্ষবরণ ২০২৭ — নববর্ষের শুভেচ্ছা</title>
 </head>
 <body>
@@ -19,11 +19,11 @@
     <button id="sound" aria-pressed="false">শব্দ চালু</button>
   </header>
   <main>
-    <section id="welcome">
+    <section id="welcome" class="stationery">
       <p class="ornament">তোমার জন্য তিনটি চিঠি</p>
       <h1>শুভ নববর্ষ<br><span>২০২৭</span></h1>
       <button class="button primary" id="compose">শুভেচ্ছা লিখুন <span>↗</span></button>
-      <button class="link" id="demo">একটি নমুনা দেখুন</button>
+      <p id="notice" role="status"></p><button class="link" id="demo">একটি নমুনা দেখুন</button>
     </section>
     <section id="opening" hidden>
       <p class="ornament">আজকের আকাশ তোমার</p>
@@ -42,7 +42,7 @@
         </div>
       </article>
     </section>
-    <section id="final" hidden>
+    <section id="final" class="stationery" hidden>
       <p class="ornament" id="dear"></p>
       <h2>শুভ নববর্ষ ২০২৭</h2>
       <p>এই বছর তোমার হাসির কারণ গুনতে গিয়ে<br>যেন বারবার গুনতে ভুল হয়।</p>
@@ -65,7 +65,12 @@
           <label>প্রাপকের নাম <input name="to" maxlength="36" placeholder="যেমন, নীলা" required></label>
           <label>আপনার নাম <input name="from" maxlength="36" placeholder="ঐচ্ছিক"></label>
         </div>
-        <label>শেষ চিঠিতে আপনার কথা <textarea name="message" rows="3" maxlength="240" placeholder="খালি রাখলে তৈরি চিঠি যাবে"></textarea></label>
+        <p class="hint">যে চিঠি খালি রাখবেন, সেখানে আগে থেকে লেখা চিঠি যাবে।</p>
+        <label>প্রথম চিঠি<textarea name="first" rows="3" maxlength="1000" placeholder="ফেলে আসা দিনগুলো…"></textarea></label>
+        <label>দ্বিতীয় চিঠি<textarea name="second" rows="3" maxlength="1000" placeholder="একটু সময় তোমার হোক…"></textarea></label>
+        <label>শেষ চিঠি<textarea name="message" rows="3" maxlength="1000" placeholder="নতুন বছরের শুভকামনা…"></textarea></label>
+        <p id="storage" class="hint" hidden>ছোট লিংক বানালে চিঠিগুলো Cloudflare-এ সংরক্ষিত হবে। লিংক থাকলে যে কেউ পড়তে পারবেন।</p>
+        <p id="progress" role="status"></p>
         <div class="dialog-actions">
           <button class="button button-wine" type="submit">শুভেচ্ছার লিংক বানান</button>
           <button class="button button-outline" id="preview-gift" type="button">আগে দেখে নিন</button>
@@ -79,7 +84,7 @@
     </div>
   </dialog>
 
-  <script src="fireworks.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="fireworks.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

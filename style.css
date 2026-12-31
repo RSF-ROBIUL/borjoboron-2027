@@ -14,8 +14,8 @@
 :root {
   color-scheme: dark;
   --night: #100910;
-  --gold: #e4b972;
-  --cream: #f4dba4;
+  --gold: #f4b5a3;
+  --cream: #ffd0c2;
   --muted: #c19d80;
   --ink: #401a1c;
   --wine: #63272b;
@@ -34,13 +34,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   outline: 2px solid #ecb04e;
   outline-offset: 3px;
 }
-.dialog-body {
+.dialog-body, .stationery {
   position: relative;
   isolation: isolate;
   color: var(--ink);
   background:
-    repeating-linear-gradient(105deg, #87360c06 0 1px, transparent 1px 5px),
-    radial-gradient(ellipse at 52% 43%, #fcf0cf 15%, #f0d4a2 65%, #c68e55);
+    repeating-linear-gradient(106deg, #89482508 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 52% 43%, #fff0da 10%, #f5d1be 66%, #b76c58);
 }
 .button {
   min-height: 48px;
@@ -57,8 +57,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   z-index: -1;
   clip-path: var(--trim);
 }
-.button-wine { color: #ffe4af; font-weight: 700; }
-.button-wine::before { background: linear-gradient(140deg, #7d3a38, #491d23); }
+.button-wine { color: #ffe3da; font-weight: 700; }
+.button-wine::before { background: linear-gradient(140deg, #8b4045, #461425); }
 .button-wine:hover::before { background: #783133; }
 dialog { border: 0; padding: 0; color: inherit; background: transparent; max-height: calc(100% - 24px); max-width: calc(100% - 22px); }
 dialog::backdrop { background: #0c060ce0; backdrop-filter: blur(5px); }
@@ -90,12 +90,12 @@ input, textarea {
   padding: 10px;
   border: 1px solid #91614080;
   border-radius: 0;
-  background: #fffae580;
+  background: #fff6efaa;
   color: #371818;
   clip-path: var(--trim);
 }
 form label:focus-within { color: #7b292b; }
-input:focus, textarea:focus { background: #fff5d6; border-color: #7b292b; }
+input:focus, textarea:focus { background: #ffebe1; border-color: #7b292b; }
 textarea { resize: vertical; }
 .share-result { margin-top: 15px; border-top: 1px solid #99684259; }
 .share-result .text-button { color: #63272b; }
@@ -122,7 +122,7 @@ header {
 button { background: transparent; border: none; color: inherit; min-height: 44px; }
 #sound {
   clip-path: var(--trim);
-  background: #29314c;
+  background: #532636;
   padding: 9px 18px;
   font-size: 16px;
 }
@@ -139,7 +139,7 @@ button, article { pointer-events: auto; }
 p, h1, h2 { margin: 0; }
 h1, #final h2, #name {
   color: var(--gold);
-  background: linear-gradient(#fff8d4 8%, #f5ca77 48%, #b97b36 74%, #ffdf93);
+  background: linear-gradient(#ffebdf 8%, #ffc2af 48%, #cc7767 74%, #ffd4bc);
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 19px #efb55838);
@@ -154,13 +154,13 @@ h1 span { font-size: .85em; }
   justify-content: center;
   gap: 13px;
   font-size: clamp(19px, 3vw, 25px);
-  color: #ffe3a7;
+  color: #ffd3c8;
 }
-.ornament::before, .ornament::after { content: '✦'; font-size: 14px; color: #dfad63; }
+.ornament::before, .ornament::after { content: '✦'; font-size: 14px; color: #dc907a; }
 .primary { color: #381721; font-size: 21px; padding: 14px 32px; font-weight: 700; }
-.primary::before { background: linear-gradient(115deg, #c89047, #ffe7ad 45%, #dbab60); }
+.primary::before { background: linear-gradient(115deg, #bc705f, #ffdbca 45%, #de9886); }
 .primary:hover { filter: brightness(1.12); }
-.link { text-decoration: underline; text-underline-offset: 5px; color: #ffebc4; padding: 8px 12px; }
+.link { text-decoration: underline; text-underline-offset: 5px; color: #ffded5; padding: 8px 12px; }
 #welcome .link { display: block; margin: 9px auto 0; }
 #opening { position: absolute; inset: 0; width: 100%; }
 #opening .ornament { margin-top: 4svh; }
@@ -170,7 +170,7 @@ h1 span { font-size: .85em; }
 #letters { width: min(100%, 530px); }
 #letters article { padding: clamp(30px, 5vw, 55px) clamp(22px, 5vw, 48px); }
 #letters article::before { content: ''; position: absolute; inset: 14px; border: 1px solid #94633875; pointer-events: none; }
-.edition { color: #865029; margin-bottom: 12px; }
+.edition { color: #853c45; margin-bottom: 12px; }
 #subject { font-size: clamp(30px, 6vw, 46px); }
 #note { margin: 20px 0; line-height: 1.6; white-space: pre-wrap; font-size: clamp(20px, 3vw, 24px); }
 #signature { color: #70232f; }
@@ -209,3 +209,60 @@ main { grid-template-columns: minmax(0, 1fr); }
 }
 .link { text-shadow: 0 1px 4px #050816, 0 0 10px #050816; }
 #name.long { font-size: min(6vw, 6svh, 52px); }
+.stationery {
+  width: min(100%, 540px);
+  margin-block: 16px;
+  padding: clamp(34px, 5vw, 52px) 23px 30px;
+  clip-path: var(--tear);
+}
+.stationery::before, .dialog-body::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid #a0544b80;
+  outline: 1px solid #ab625846;
+  outline-offset: 4px;
+  pointer-events: none;
+}
+.stationery::after {
+  content: '❦';
+  display: block;
+  font: 26px Georgia, serif;
+  color: #994a45;
+}
+.stationery .ornament, .stationery .link {
+  color: #76313e;
+  text-shadow: none;
+}
+.stationery .ornament::before, .stationery .ornament::after { color: #b26459; }
+.stationery h1, #final h2 {
+  background-image: linear-gradient(#59202e 10%, #a95149 50%, #742938 70%, #a04b3e);
+  font-size: clamp(52px, min(14vw, 11svh), 94px);
+}
+#final h2 { font-size: clamp(36px, 8vw, 66px); }
+.stationery .primary { color: #ffe2d2; }
+.stationery .primary::before { background: linear-gradient(115deg,#592031,#963f46,#51182b); }
+#opening .ornament, #back, header span {
+  width: fit-content;
+  padding: 9px 16px;
+  background: #411e30d9;
+  color: #ffd3c5;
+  clip-path: var(--trim);
+}
+#opening .ornament { margin-inline: auto; }
+#back { margin-top: -57px; }
+.hint, #progress, #notice { font-size: 16px; line-height: 1.45; color: #722d3b; margin-top: 10px; }
+textarea { min-height: 88px; }
+#note { overflow-wrap: anywhere; }
+#compose-dialog .dialog-body { padding-bottom: 40px; }
+#compose-dialog h2 { font-size: 34px; }
+#compose-dialog .close { top: 24px; right: 22px; }
+#compose-dialog .edition { margin-bottom: 5px; }
+#letters article { padding-block: 48px; }
+#scene { filter: sepia(.32) hue-rotate(305deg) saturate(.88); }
+@media (max-width: 430px) {
+  #compose-dialog .dialog-actions { gap: 4px; }
+  #compose-dialog .button { padding-inline: 10px; font-size: 16px; }
+  .stationery .primary { padding-inline: 20px; }
+  header { font-size: 17px; }
+}
