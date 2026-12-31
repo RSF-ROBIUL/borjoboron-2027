@@ -139,7 +139,7 @@
     return { top: H * 0.36, bottom: H * 0.56, w: Math.min(W * 0.78, 950) };
   }
   // Writes a text in the sky: one rocket per line, and every spark flies to its own place in a letter.
-  function write(text, c, hold, delay, instant) {
+  function write(text, c, hold, delay, instant, stars) {
     if (!text) return 0;
     var z = zone(), l = layout(text, z.w, (z.bottom - z.top) * 0.86), total = l.lines.length * l.f * 1.04, y = (z.top + z.bottom) / 2 - total / 2 + l.f * 0.52;
     var budget = (W < 700 ? 620 : 980) / l.lines.length;
@@ -149,14 +149,26 @@
       var go = function (bx, by) {
         var k = Math.max(0.95, set.step * 0.6);
         set.p.forEach(function (p) {
+          if (stars) {
+            const x = r(W * 0.07, W * 0.93);
+            const y = r(H * 0.14, H * 0.78);
+            letters.push({
+              x0: x, y0: y, x, y, tx: p[0], ty: p[1], stars: true,
+              age: 0, fly: r(1.1, 1.8), hold, c: rnd() < 0.3 ? WHITE : col,
+              s: k * r(0.75, 1.1), ph: r(0, 6.28), sp: r(3, 7)
+            });
+            return;
+          }
           letters.push({ x0: bx, y0: by, x: bx, y: by, lx: bx, ly: by, tx: p[0], ty: p[1], age: 0, fly: instant ? r(0.16, 0.26) : r(0.62, 0.98), hold: hold + r(-0.12, 0.5), c: rnd() < 0.2 ? WHITE : col, s: k * r(0.8, 1.2), ph: r(0, 6.28), sp: r(5, 13) });
         });
-        ball(bx, by, 26, 250 * size(), 0.9, WHITE, { tw: 1 });
+        if (!stars) ball(bx, by, 26, 250 * size(), 0.9, WHITE, { tw: 1 });
       };
-      if (instant) { go(W / 2, cy); flash(W / 2, cy, col, 0.6); sound.boom(0.5, 0.5); }
+      if (stars) go(W / 2, cy);
+      else if (instant) { go(W / 2, cy); flash(W / 2, cy, col, 0.6); sound.boom(0.5, 0.5); }
       else launch(W / 2 + (i % 2 ? 1 : -1) * Math.min(90, W * 0.08) * (l.lines.length > 1 ? 1 : 0), cy, 'words', col, (delay || 0) + i * 0.28, go);
     });
-    return hold + 1.95;
+    // Begin the transition to solid text as the first stars fade.
+    return hold + (stars ? 0.8 : 1.7);
   }
 
   // ---------- drawing ----------
@@ -244,6 +256,24 @@
     c.lineCap = 'round'; c.globalCompositeOperation = 'source-over';
     for (i = letters.length - 1; i >= 0; i--) {
       s = letters[i]; s.age += dt; var a2 = s.age;
+      if (s.stars) {
+        const progress = Math.min(1, a2 / s.fly);
+        const ease = progress * progress * (3 - 2 * progress);
+        const arc = Math.sin(progress * Math.PI);
+        s.x = s.x0 + (s.tx - s.x0) * ease + Math.cos(s.ph) * arc * W * 0.07;
+        s.y = s.y0 + (s.ty - s.y0) * ease + Math.sin(s.ph) * arc * H * 0.05;
+        const pulse = (1 + Math.sin(time * s.sp + s.ph)) / 2;
+        c.globalAlpha = (0.38 + pulse * 0.52) * clamp((s.fly + s.hold - a2) / 0.45, 0, 1);
+        dot(s, s.s * (1.2 + pulse * 0.85));
+        if (pulse > 0.92 && i % 6 === 0) {
+          const ray = s.s * (pulse - 0.92) * 40;
+          c.fillStyle = '#fff3c7';
+          c.fillRect(s.x - ray, s.y, ray * 2, 0.9);
+          c.fillRect(s.x, s.y - ray, 0.9, ray * 2);
+        }
+        if (a2 >= s.fly + s.hold) letters.splice(i, 1);
+        continue;
+      }
       if (a2 < s.fly) {
         var f = a2 / s.fly, z = 1 - Math.pow(1 - f, 3.4), px = s.x, py = s.y;
         s.x = s.x0 + (s.tx - s.x0) * z; s.y = s.y0 + (s.ty - s.y0) * z + Math.sin(f * 3.1416) * 7;
@@ -336,7 +366,7 @@
       if (pos >= script.length) { if (onEnd) { var f = onEnd; onEnd = null; f(); } pos = 0; busyUntil = time + (looping ? 3.4 : 1e9); return; }
       var s = script[pos++];
       if (s.call) s.call();
-      else if (s.words) busyUntil = time + write(s.words, s.c, s.hold || 2.7) - 0.25;
+      else if (s.words) busyUntil = time + write(s.words, s.c, s.hold || 2.7, 0, false, s.stars);
       else if (s.salvo) { salvo(s.salvo); busyUntil = time + (s.wait || 2.2); }
       else busyUntil = time + (s.wait || 1);
     }

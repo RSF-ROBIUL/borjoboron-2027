@@ -27,7 +27,8 @@ function readWish() {
   const hash = new URLSearchParams(location.hash.slice(1));
   return Object.fromEntries(fields.map((key) => [key, normalize(hash.get(key), key)]));
 }
-const sample = { to: 'নীলা', from: 'মেঘ', message: '' };
+const defaultName = form.elements.to.placeholder;
+const sample = { to: defaultName, from: 'মেঘ', message: '' };
 let wish;
 let preview = false;
 let page = 0;
@@ -119,7 +120,7 @@ async function begin(data, editing = false) {
   const session = run;
   const name = byId('name');
   name.textContent = wish.to;
-  name.classList.toggle('long', wish.to.length > 6);
+  name.classList.toggle('long', wish.to.length > 8);
   name.classList.toggle('compact', wish.to.length > 20);
   name.classList.remove('lit');
   byId('read').hidden = !lessMotion.matches;
@@ -129,7 +130,7 @@ async function begin(data, editing = false) {
   }
   await Promise.race([fontReady, new Promise(resolve => setTimeout(resolve, 1200))]);
   if (session !== run) return;
-  fireworks.play([{ words: wish.to, c: fireworks.colors.GOLD, hold: 3 }], () => {
+  fireworks.play([{ words: wish.to, c: GOLD, hold: 3, stars: true }], () => {
     if (session === run) name.classList.add('lit');
   });
   reveal = setTimeout(() => {
@@ -247,16 +248,16 @@ async function share(url, status, copyOnly = false) {
 }
 
 function readDraft() {
-  form.elements.to.setCustomValidity(form.elements.to.value.trim() ? '' : 'প্রাপকের নাম লিখুন।');
   if (!form.reportValidity()) return null;
-  return Object.fromEntries(fields.map((key) => [key, normalize(form.elements[key].value, key)]));
+  return Object.fromEntries(fields.map(key => [key, draftValue(key)]));
 }
 
-form.elements.to.addEventListener('invalid', () => {
-  if (!form.elements.to.value.trim()) form.elements.to.setCustomValidity('প্রাপকের নাম লিখুন।');
-});
+function draftValue(key) {
+  const value = normalize(form.elements[key].value, key);
+  return key === 'to' && !value ? defaultName : value;
+}
+
 form.addEventListener('input', () => {
-  form.elements.to.setCustomValidity('');
   byId('share-result').hidden = true;
 });
 form.addEventListener('submit', async (event) => {
@@ -270,7 +271,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const link = await urlFor(draft);
     progress.textContent = '';
-    if (fields.some(key => normalize(form.elements[key].value, key) !== draft[key])) return;
+    if (fields.some(key => draftValue(key) !== draft[key])) return;
     shareLink.value = link;
   } catch {
     progress.textContent = 'লিংক তৈরি হয়নি। আবার চেষ্টা করুন।';

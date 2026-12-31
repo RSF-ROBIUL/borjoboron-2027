@@ -144,11 +144,28 @@ h1 span { font-size: .79em; }
   left: 7%;
   width: 86%;
   transform: translateY(-50%);
-  font-size: min(26vw, 15svh);
+  font-size: min(17vw, 13svh);
   opacity: 0;
   transition: opacity .8s;
 }
-#name.lit { opacity: 1; }
+#name.lit {
+  opacity: 1;
+  background-image: linear-gradient(115deg,#ffba72 25%,#fff1b8 44%,#fff 50%,#ffe0aa 56%,#ffac75 75%);
+  background-size: 260% 100%;
+  animation: stardust 4s ease-in-out infinite;
+}
+#name.lit::before, #name.lit::after {
+  content: "✦";
+  position: absolute;
+  color: #fff6cc;
+  font-size: .36em;
+  text-shadow: 0 0 12px #ffc27d;
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+#name.lit::before { left: 4%; top: 5%; }
+#name.lit::after { right: 4%; bottom: 2%; animation-delay: -1.6s; }
+@keyframes stardust { from { background-position: 110% 0; } to { background-position: -10% 0; } }
+@keyframes twinkle { from { opacity: .25; transform: scale(.5); } to { opacity: 1; transform: scale(1.18); } }
 #name.long { font-size: min(7vw,5svh); }
 #name.compact { font-size: min(5.6vw,4svh); }
 .year { position: absolute; top: 57%; width: 100%; }
@@ -276,5 +293,5 @@ form .button { font-size: 16px; padding-inline: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, .night::after { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
