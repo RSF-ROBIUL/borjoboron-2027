@@ -34,14 +34,54 @@ let page = 0;
 let run = 0;
 let reveal;
 let sparkle;
+let returnView;
+let paused = false;
+const { GOLD, AMBER, PINK, WHITE, VIOLET } = fireworks.colors;
+
+// Firework-main-এর পিরামিডের মতো দুই প্রান্ত থেকে মাঝখানে আসা জোড়া আতশবাজি।
+function pyramid() {
+  const [width, , ground] = fireworks.size;
+  const pairs = width < 700 ? 3 : 5;
+  for (let i = 0; i < pairs; i++) {
+    const offset = 0.12 + i / pairs * 0.38;
+    const y = ground * (0.59 - i / pairs * 0.31);
+    const kind = i % 2 ? 'ring' : 'palm';
+    fireworks.launch(width * offset, y, kind, GOLD, i * 0.28, null, 0.58);
+    fireworks.launch(width * (1 - offset), y, kind, PINK, i * 0.28 + 0.05, null, 0.58);
+  }
+  fireworks.launch(width / 2, ground * 0.32, 'heart', PINK, pairs * 0.28, null, 0.9);
+}
+
+function celebrate() {
+  fireworks.play([
+    { call: pyramid }, { wait: 3.8 },
+    { words: 'শুভ নববর্ষ', c: GOLD, hold: 2.4 },
+    { words: '২০২৭', c: AMBER, hold: 2.3 },
+    { salvo: 5, wait: 3 },
+    { call: pyramid }, { wait: 4.5 }
+  ]);
+}
+
+function setPaused(value) {
+  paused = value;
+  document.body.classList.toggle('paused', value);
+  byId('pause-show').textContent = value ? 'চালিয়ে যান' : 'বিরতি';
+  fireworks.sound.set(!value && byId('sound').getAttribute('aria-pressed') === 'true');
+  if (value || (lessMotion.matches && document.body.dataset.view !== 'display')) fireworks.pause();
+  else fireworks.start();
+}
 
 function show(section) {
   document.body.dataset.view = section;
+  setPaused(false);
+  fireworks.loop(section === 'display' && !lessMotion.matches);
+  byId('watch').hidden = section !== 'welcome' && section !== 'final';
   for (const element of document.querySelectorAll('main section')) {
     element.hidden = element.id !== section;
   }
   byId('back').hidden = section === 'welcome';
   byId('back').textContent = preview ? '← সম্পাদনায় ফিরুন' : '← প্রথম পাতা';
+  if (section === 'display') byId('back').textContent = '← ফিরে যান';
   window.scrollTo(0, 0);
   clearTimeout(reveal);
   clearInterval(sparkle);
@@ -50,15 +90,19 @@ function show(section) {
   const active = byId(section);
   active.tabIndex = -1;
   active.focus({ preventScroll: true });
-  if (lessMotion.matches) return;
-  let left = true;
+  if (lessMotion.matches || section === 'display') return;
+  let sequence = 0;
+  const shapes = ['willow', 'ring', 'palm', 'twin', 'peony', 'heart'];
+  const hues = [GOLD, PINK, AMBER, WHITE, VIOLET, PINK];
   function burst() {
+    if (document.hidden || composer.open) return;
     const [width, , ground] = fireworks.size;
     const scale = width < 620 ? 0.38 : 0.66;
+    const left = sequence % 2 === 0;
     const x = left ? 0.21 : 0.79;
     fireworks.launch(width * x, ground * (left ? 0.23 : 0.26),
-      left ? 'willow' : 'twin', fireworks.colors.GOLD, 0, null, scale);
-    left = !left;
+      shapes[sequence], hues[sequence], 0, null, scale);
+    sequence = (sequence + 1) % shapes.length;
   }
   burst();
   sparkle = setInterval(burst, section === 'letters' ? 3900 : 1800);
@@ -92,6 +136,7 @@ async function begin(data, editing = false) {
 }
 
 function letter(index) {
+  const direction = document.body.dataset.view === 'letters' && index < page ? -1 : 1;
   page = index;
   const notes = [
     [wish.first ? '' : 'ফেলে আসা দিনগুলো', wish.first || 'পুরোনো বছরের কিছু দিন হয়তো আবার ফিরে পেতে ইচ্ছে করে। আর কিছু দিন পেরিয়ে এসেছ বলেই আজ একটু স্বস্তি লাগে। দুটোই থাকুক এই চিঠির ভাঁজে।'],
@@ -111,9 +156,10 @@ function letter(index) {
   document.querySelector('.writing').scrollTop = 0;
   if (!lessMotion.matches) {
     document.querySelector('article').animate([
-      { transform: 'translateY(30px) rotate(-3deg)', opacity: 0 },
+      { transform: `perspective(900px) translateY(16px) rotateY(${direction * 62}deg)`, opacity: 0 },
+      { transform: `perspective(900px) rotateY(${-direction * 3}deg)`, opacity: 1, offset: 0.75 },
       { transform: 'none', opacity: 1 }
-    ], { duration: 480, easing: 'ease-out' });
+    ], { duration: 620, easing: 'ease-out' });
   }
 }
 
@@ -121,7 +167,7 @@ function finish() {
   byId('dear').textContent = wish.to;
   byId('status').textContent = '';
   show('final');
-  if (!lessMotion.matches) fireworks.salvo(5);
+  if (!lessMotion.matches) pyramid();
 }
 
 async function route() {
@@ -254,7 +300,24 @@ byId('close-letter').onclick = () => begin(wish, preview);
 byId('previous').onclick = () => letter(page - 1);
 byId('next').onclick = () => page === 2 ? finish() : letter(page + 1);
 byId('replay').onclick = () => begin(wish, preview);
+byId('watch').onclick = () => {
+  returnView = document.body.dataset.view;
+  show('display');
+  celebrate();
+};
+byId('pause-show').onclick = () => setPaused(!paused);
+byId('encore').onclick = () => {
+  setPaused(false);
+  fireworks.reset();
+  fireworks.salvo(7);
+  celebrate();
+};
 byId('back').onclick = () => {
+  if (document.body.dataset.view === 'display') {
+    show(returnView);
+    byId('watch').focus();
+    return;
+  }
   if (!preview) history.replaceState(null, '', location.pathname);
   show('welcome');
   if (preview) compose();
@@ -269,10 +332,8 @@ byId('sound').onclick = (event) => {
   button.setAttribute('aria-pressed', String(enabled));
   button.title = enabled ? 'শব্দ বন্ধ' : 'শব্দ চালু';
   button.setAttribute('aria-label', button.title);
-  fireworks.sound.set(enabled);
+  fireworks.sound.set(enabled && !paused);
 };
-fireworks.loop(false);
 fireworks.lively(0);
-if (!lessMotion.matches) fireworks.start();
 window.addEventListener('hashchange', route);
 route();

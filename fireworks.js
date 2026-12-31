@@ -47,6 +47,19 @@
 
   var size = function () { return clamp(Math.min(W * 1.5, (ground - 40) * 1.7) / 720, 0.62, 1.9); };
   var KINDS = {
+    palm: function (x, y, scale, color) {
+      const rotation = r(0, Math.PI);
+      for (let branch = 0; branch < 10; branch++) {
+        const angle = rotation + branch * Math.PI / 5;
+        for (let j = 0; j < 11; j++) {
+          const speed = scale * (120 + j * 12);
+          const direction = angle + r(-0.035, 0.035);
+          spark(x, y, Math.cos(direction) * speed, Math.sin(direction) * speed,
+            r(1.6, 2.6), color, { drag: 1.25, g: 78, lag: 3, tw: 0.75, c2: GOLD });
+        }
+      }
+      ball(x, y, 30, 64 * scale, 0.9, WHITE, {});
+    },
     peony: function (x, y, s, c) { var c2 = rnd() < 0.3 ? (c === GOLD ? RED : GOLD) : undefined; ball(x, y, 130, 225 * s, 1.9, c, { c2: c2, w: 1.9 }); ball(x, y, 36, 90 * s, 1.2, WHITE, {}); },
     twin: function (x, y, s, c) { ball(x, y, 110, 235 * s, 1.9, c, { w: 1.9 }); ball(x, y, 56, 120 * s, 1.7, c === WHITE ? RED : WHITE, { tw: 1 }); },
     willow: function (x, y, s) { ball(x, y, 120, 185 * s, 3.3, GOLD, { drag: 1.15, g: 58, lag: 2.6, w: 1.5, tw: 0.5 }); },
@@ -154,9 +167,44 @@
   });
   var fog = (function () { var k = doc.createElement('canvas'); k.width = k.height = 64; var q = k.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(180,195,230,.5)'); g.addColorStop(1, 'rgba(180,195,230,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return k; })();
   var A = 7;
+  const motes = Array.from({length: 56}, () => ({
+    x: rnd(), y: rnd(), phase: rnd() * 6.28, speed: r(0.01, 0.035)
+  }));
+
+  function starlight(c) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const mote of motes) {
+      const pulse = Math.sin(time * 1.8 + mote.phase);
+      const x = W * mote.x + 12 * Math.sin(time * 0.6 + mote.phase);
+      const y = H * (1 - (mote.y + time * mote.speed) % 1);
+      const radius = 3 + pulse * 2;
+      c.globalAlpha = 0.36 + 0.28 * pulse;
+      c.drawImage(dots[GOLD], x - radius, y - radius, radius * 2, radius * 2);
+    }
+    const progress = (time + 6) % 11;
+    if (progress < 1) {
+      const x = W * (0.77 - progress * 0.56);
+      const y = H * (0.16 + progress * 0.19);
+      const tail = c.createLinearGradient(x, y, x + W * 0.12, y - H * 0.04);
+      tail.addColorStop(0, '#fff4cf');
+      tail.addColorStop(1, 'transparent');
+      c.globalAlpha = Math.sin(progress * Math.PI);
+      c.strokeStyle = tail;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + W * 0.12, y - H * 0.04);
+      c.stroke();
+      c.drawImage(dots[WHITE], x - 5, y - 5, 10, 10);
+    }
+    c.restore();
+  }
+
   function draw(dt) {
     var i, s, c = ctx, buckets = {};
     c.setTransform(D, 0, 0, D, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+    if (!calm) starlight(c);
     // smoke, lit by the bursts around it
     var glowNow = 0; flashes.forEach(function (f) { glowNow += f.v || 0; });
     for (i = smoke.length - 1; i >= 0; i--) {

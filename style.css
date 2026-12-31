@@ -22,7 +22,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, h1, h2, p { margin: 0; }
-body { background: #080d22; color: var(--cream); text-align: center; }
+body { position: relative; background: #080d22; color: var(--cream); text-align: center; }
 button, input, textarea { font: inherit; color: inherit; }
 button {
   cursor: pointer;
@@ -250,6 +250,52 @@ form .button { font-size: 16px; padding-inline: 12px; }
   .writing { font-size: 18px; }
   .year::after { display: none; }
 }
+#watch, .show-controls {
+  position: absolute;
+  bottom: max(5svh, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+}
+#watch { font-size: 16px; }
+#watch::before { background: #30091af5; }
+.show-controls {
+  padding: 10px;
+  text-shadow: 0 1px 4px black;
+  background: radial-gradient(ellipse, #080d22d9 40%, transparent 72%);
+}
+.show-controls p { margin-bottom: 8px; }
+.show-controls .button { padding-inline: 12px; font-size: 16px; }
+body[data-view="display"] canvas { cursor: crosshair; }
+#display { position: absolute; inset: 0; width: 100%; }
+.night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 16% 9% at 50% 7%, #ffc57055, transparent),
+    radial-gradient(ellipse 8% 6% at 14% 92%, #ffbb5466, transparent),
+    radial-gradient(ellipse 8% 6% at 86% 92%, #ffbb5466, transparent);
+  mix-blend-mode: screen;
+  animation: flicker 2.4s infinite alternate;
+}
+@keyframes flicker {
+  0%, 45%, 75% { opacity: .36; }
+  20%, 58%, 100% { opacity: .94; }
+}
+body.paused .night::after { animation-play-state: paused; }
+#read, #final h2, #welcome h1, dialog[open] .dialog-body {
+  animation: emerge .72s ease-out both;
+}
+@keyframes emerge {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-height: 620px) {
+  #watch, .show-controls { bottom: 12px; }
+  #welcome, #final { padding-bottom: 90px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, .night::after { transition: none !important; animation: none !important; }
 }
