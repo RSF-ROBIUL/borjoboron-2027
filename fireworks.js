@@ -294,10 +294,13 @@
   }
   // ---------- sound, made on the spot ----------
   var sound = (function () {
-    var ac = null, out, wet, noise, on = false;
+    var ac = null, out, wet, noise, master, volume = 1, on = false;
     function start() {
       if (ac) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+      ac = new AC(); out = ac.createDynamicsCompressor(); master = ac.createGain();
+      master.gain.value = volume;
+      out.connect(master);
+      master.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       var ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (var ch = 0; ch < 2; ch++) { var b = ir.getChannelData(ch); for (i = 0; i < b.length; i++) b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / b.length, 3.2) * (i < 900 ? 0 : 1); }
       wet = ac.createConvolver(); wet.buffer = ir; var g = ac.createGain(); g.gain.value = 0.55; wet.connect(g); g.connect(out);
@@ -310,6 +313,10 @@
     var last = 0;
     return {
       get on() { return on; },
+      volume: function (value) {
+        volume = value;
+        if (master) master.gain.setTargetAtTime(value, ac.currentTime, 0.08);
+      },
       set: function (v) { on = v; if (v) { start(); if (ac && ac.state === 'suspended') ac.resume(); } else if (ac) ac.suspend(); },
       lift: function (pan) { if (on && ac) hiss(ac.currentTime, 0.75, 'bandpass', 700, 2600, 0.05, pan); },
       boom: function (v, pan) {

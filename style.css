@@ -42,6 +42,7 @@ button:focus-visible { text-decoration: underline; }
   background: #080d22 url("assets/night.webp") center / 100% 100% no-repeat;
   transition: filter .4s;
 }
+body[data-view="letters"] canvas { opacity: .6; }
 body[data-view="letters"] .night { filter: brightness(.73) blur(1px); }
 header, #back { position: fixed; top: max(12px, env(safe-area-inset-top)); z-index: 3; }
 header { right: 3vw; }
@@ -250,24 +251,6 @@ form .button { font-size: 16px; padding-inline: 12px; }
   .writing { font-size: 18px; }
   .year::after { display: none; }
 }
-#watch, .show-controls {
-  position: absolute;
-  bottom: max(5svh, env(safe-area-inset-bottom));
-  left: 50%;
-  translate: -50%;
-  white-space: nowrap;
-}
-#watch { font-size: 16px; }
-#watch::before { background: #30091af5; }
-.show-controls {
-  padding: 10px;
-  text-shadow: 0 1px 4px black;
-  background: radial-gradient(ellipse, #080d22d9 40%, transparent 72%);
-}
-.show-controls p { margin-bottom: 8px; }
-.show-controls .button { padding-inline: 12px; font-size: 16px; }
-body[data-view="display"] canvas { cursor: crosshair; }
-#display { position: absolute; inset: 0; width: 100%; }
 .night::after {
   content: "";
   position: absolute;
@@ -284,7 +267,6 @@ body[data-view="display"] canvas { cursor: crosshair; }
   0%, 45%, 75% { opacity: .36; }
   20%, 58%, 100% { opacity: .94; }
 }
-body.paused .night::after { animation-play-state: paused; }
 #read, #final h2, #welcome h1, dialog[open] .dialog-body {
   animation: emerge .72s ease-out both;
 }
@@ -292,10 +274,7 @@ body.paused .night::after { animation-play-state: paused; }
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-@media (max-height: 620px) {
-  #watch, .show-controls { bottom: 12px; }
-  #welcome, #final { padding-bottom: 90px; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   *, .night::after { transition: none !important; animation: none !important; }
 }
