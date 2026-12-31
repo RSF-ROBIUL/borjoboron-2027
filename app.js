@@ -1,9 +1,9 @@
 'use strict';
 
 const byId = (id) => document.getElementById(id);
-const gift = byId('gift-dialog');
+
 const composer = byId('compose-dialog');
-const sky = byId('sky-dialog');
+
 const form = byId('wish-form');
 const shareLink = byId('share-link');
 const shareStatus = byId('share-status');
@@ -23,154 +23,130 @@ function readWish() {
   const hash = new URLSearchParams(location.hash.slice(1));
   return Object.fromEntries(fields.map((key) => [key, normalize(hash.get(key), key)]));
 }
-let received = readWish();
-let currentWish = received;
-let showRun = 0;
-let paused = false;
-let soundOn = false;
+const sample = { to: 'নীলা', from: 'মেঘ', message: '' };
+let wish;
+let preview = false;
+let page = 0;
+let run = 0;
+let reveal;
+let sparkle;
 
-function updateDedication() {
-  byId('dedication').textContent = received.to
-    ? `প্রিয় ${received.to}, এই উপহার তোমার জন্য।`
-    : 'নতুন বছরের প্রথম আলোয়,';
+function show(section) {
+  for (const element of document.querySelectorAll('main section')) {
+    element.hidden = element.id !== section;
+  }
+  byId('back').hidden = section === 'welcome';
+  byId('back').textContent = preview ? '← সম্পাদনায় ফিরুন' : '← প্রথম পাতা';
+  window.scrollTo(0, 0);
+  clearTimeout(reveal);
+  clearInterval(sparkle);
+  run++;
+  fireworks.reset();
+  const active = byId(section);
+  active.tabIndex = -1;
+  active.focus({ preventScroll: true });
+  if (lessMotion.matches) return;
+  let left = true;
+  function burst() {
+    const [width, , ground] = fireworks.size;
+    const scale = width < 620 ? 0.48 : 0.75;
+    const x = left ? 0.14 : 0.86;
+    fireworks.launch(width * x, ground * (left ? 0.32 : 0.43),
+      left ? 'willow' : 'twin', fireworks.colors.GOLD, 0, null, scale);
+    left = !left;
+  }
+  burst();
+  sparkle = setInterval(burst, section === 'letters' ? 3900 : 1800);
 }
-updateDedication();
 
-window.addEventListener('hashchange', () => {
-  const wish = readWish();
-  if (fields.every((key) => wish[key] === received[key])) return;
-  received = wish;
-  document.querySelector('dialog[open]')?.close();
-  updateDedication();
-});
-
-// পাতার ভেতরের মেনু প্রাপকের লিংকটি অক্ষত রাখে।
-document.querySelectorAll('.masthead a[href^="#"]').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    document.querySelector(link.hash).scrollIntoView();
-  });
-});
-
-// বাংলাদেশে ১ জানুয়ারির মধ্যরাত সব দর্শকের জন্য একই মুহূর্ত।
-const newYear = Date.parse('2027-01-01T00:00:00+06:00');
-const bangla = new Intl.NumberFormat('bn-BD', { minimumIntegerDigits: 2, useGrouping: false });
-const clock = ['days', 'hours', 'minutes', 'seconds'].map(byId);
-function updateClock() {
-  const seconds = Math.max(0, Math.ceil((newYear - Date.now()) / 1000));
-  const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
-  clock.forEach((node, index) => {
-    const value = bangla.format(values[index]);
-    if (node.textContent !== value) node.textContent = value;
-  });
-  if (!seconds) {
-    byId('countdown-title').textContent = 'শুভ নববর্ষ ২০২৭';
-    byId('countdown-caption').textContent = 'নতুন বছর শুরু হয়েছে';
+async function begin(data, editing = false) {
+  wish = data;
+  preview = editing;
+  composer.close();
+  show('opening');
+  const session = run;
+  const name = byId('name');
+  name.textContent = wish.to;
+  name.classList.toggle('long', wish.to.length > 10);
+  name.classList.remove('lit');
+  byId('read').hidden = !lessMotion.matches;
+  if (lessMotion.matches) {
+    name.classList.add('lit');
     return;
   }
-  setTimeout(updateClock, 1000 - Date.now() % 1000 + 12);
-}
-updateClock();
-
-function showDialog(dialog) {
-  const open = document.querySelector('dialog[open]');
-  if (open === dialog) return;
-  open?.close();
-  dialog.showModal();
-}
-
-function openGift(wish) {
-  currentWish = wish;
-  byId('gift-title').textContent = `প্রিয় ${wish.to || 'আপনজন'},`;
-  byId('gift-message').textContent = wish.message || defaultMessage;
-  const sender = byId('gift-sender');
-  sender.textContent = wish.from ? `ইতি, ${wish.from}` : '';
-  sender.hidden = !wish.from;
-  showDialog(gift);
-  byId('gift-title').focus();
-}
-
-function launchFinale() {
-  const [width, , ground] = fireworks.size;
-  const { GOLD, AMBER, WHITE } = fireworks.colors;
-  fireworks.launch(width * 0.5, ground * 0.32, 'willow', GOLD, 0);
-  fireworks.launch(width * 0.22, ground * 0.49, 'ring', AMBER, 0.85, null, 0.65);
-  fireworks.launch(width * 0.78, ground * 0.49, 'twin', WHITE, 0.95, null, 0.65);
-}
-
-function showWishInSky() {
-  const run = ++showRun;
-  fireworks.resize();
-  fireworks.reset();
-  setPaused(false);
-  fontReady.then(() => {
-    if (!sky.open || run !== showRun) return;
-    const { GOLD, AMBER } = fireworks.colors;
-    const name = currentWish.to;
-    const sequence = [{ words: name || 'শুভ নববর্ষ', c: GOLD, hold: 3.7 }];
-    if (name) sequence.push({ words: 'শুভ নববর্ষ', c: AMBER, hold: 3 });
-    if (!lessMotion.matches) sequence.push({ call: launchFinale });
-    fireworks.play(sequence);
+  await Promise.race([fontReady, new Promise(resolve => setTimeout(resolve, 1200))]);
+  if (session !== run) return;
+  fireworks.play([{ words: wish.to, c: fireworks.colors.GOLD, hold: 3 }], () => {
+    if (session === run) name.classList.add('lit');
   });
+  reveal = setTimeout(() => {
+    byId('read').hidden = false;
+
+  }, 2200);
 }
 
-function openSky(wish) {
-  currentWish = wish;
-  byId('sky-stage').setAttribute('aria-label', wish.to ? `আতশবাজিতে ${wish.to} ও শুভ নববর্ষ লেখা` : 'আতশবাজিতে শুভ নববর্ষ লেখা');
-  showDialog(sky);
-  byId('sky-title').focus();
-  showWishInSky();
+function letter(index) {
+  page = index;
+  const notes = [
+    ['ফেলে আসা দিনগুলো', 'পুরোনো বছরের কিছু দিন হয়তো আবার ফিরে পেতে ইচ্ছে করে। আর কিছু দিন পেরিয়ে এসেছ বলেই আজ একটু স্বস্তি লাগে। দুটোই থাকুক এই চিঠির ভাঁজে।'],
+    ['একটু সময় তোমার হোক', 'নতুন বছরের কোনো এক অলস বিকেলে ফোনটা সরিয়ে রেখো। জানালার পাশে বসে চা খেয়ো। সেদিন কারও তাড়া থাকবে না, তোমারও না। এমন অনেক বিকেল আসুক।'],
+    ['প্রিয় ' + wish.to + ',', wish.message || defaultMessage]
+  ];
+  byId('number').textContent = ['✦ প্রথম চিঠি ✦', '✦ দ্বিতীয় চিঠি ✦', '✦ শেষ চিঠি ✦'][index];
+  byId('subject').textContent = notes[index][0];
+  byId('note').textContent = notes[index][1];
+  byId('signature').textContent = index === 2 && wish.from ? 'ইতি, ' + wish.from : '';
+  byId('previous').hidden = index === 0;
+  byId('next').textContent = index === 2 ? 'আকাশে ফিরে চলো ✦' : 'পরের চিঠি →';
+  show('letters');
+  if (!lessMotion.matches) {
+    document.querySelector('article').animate([
+      { transform: 'translateY(30px) rotate(-3deg)', opacity: 0 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 480, easing: 'ease-out' });
+  }
 }
 
-function setPaused(value) {
-  paused = value;
-  if (paused) fireworks.pause();
-  else fireworks.start();
-  fireworks.sound.set(soundOn && !paused);
-  byId('pause').textContent = paused ? 'চালিয়ে যান' : 'বিরতি দিন';
-  byId('pause').setAttribute('aria-pressed', String(paused));
-  byId('launch').disabled = paused;
+function finish() {
+  byId('dear').textContent = wish.to;
+  byId('status').textContent = '';
+  show('final');
+  if (!lessMotion.matches) fireworks.salvo(5);
 }
 
-function renderSound() {
-  byId('sound').textContent = soundOn ? 'শব্দ বন্ধ' : 'শব্দ চালু';
-  byId('sound').setAttribute('aria-pressed', String(soundOn));
+function route() {
+  composer.close();
+  const data = readWish();
+  if (data.to) begin(data);
+  else show('welcome');
+}
+function compose() {
+  composer.showModal();
+  form.elements.to.focus();
+}
+function urlFor(data) {
+  const url = new URL(location.href);
+  url.hash = new URLSearchParams(Object.entries(data).filter(([, value]) => value));
+  return url.href;
 }
 
-fireworks.loop(false);
-fireworks.lively(0);
-byId('open-gift').addEventListener('click', () => openGift(received));
-byId('open-sky').addEventListener('click', () => openSky(received));
-byId('gift-sky').addEventListener('click', () => openSky(currentWish));
-byId('replay').addEventListener('click', showWishInSky);
-byId('pause').addEventListener('click', () => setPaused(!paused));
-byId('sound').addEventListener('click', () => {
-  soundOn = !soundOn;
-  fireworks.sound.set(soundOn && !paused);
-  renderSound();
-});
-byId('launch').addEventListener('click', () => {
-  const [width, , ground] = fireworks.size;
-  fireworks.launch(width / 2, ground * 0.38, byId('shell').value, fireworks.colors.GOLD);
-});
-sky.addEventListener('close', () => {
-  if (sky.open) return;
-  showRun++;
-  soundOn = false;
-  setPaused(true);
-  renderSound();
-});
-
-document.querySelectorAll('[data-compose]').forEach((button) => {
-  button.addEventListener('click', () => {
-    showDialog(composer);
-    form.elements.to.focus();
-  });
-});
-document.querySelectorAll('[data-close]').forEach((button) => {
-  button.addEventListener('click', () => button.closest('dialog').close());
-});
+async function share(url, status, copyOnly = false) {
+  status.textContent = '';
+  if (navigator.share && !copyOnly) {
+    try {
+      await navigator.share({ title: 'শুভ নববর্ষ ২০২৭', url });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = 'লিংক কপি হয়েছে। প্রিয়জনকে পাঠিয়ে দিন।';
+  } catch {
+    window.prompt('শুভেচ্ছার লিংক কপি করুন', url);
+  }
+}
 
 function readDraft() {
   form.elements.to.setCustomValidity(form.elements.to.value.trim() ? '' : 'প্রাপকের নাম লিখুন।');
@@ -187,31 +163,43 @@ form.addEventListener('input', () => {
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const wish = readDraft();
-  if (!wish) return;
-  const url = new URL(location.href);
-  const data = new URLSearchParams(Object.entries(wish).filter(([, value]) => value));
-  url.hash = data.toString();
-  shareLink.value = url.href;
+  const draft = readDraft();
+  if (!draft) return;
+  shareLink.value = urlFor(draft);
   byId('share-result').hidden = false;
-  shareStatus.textContent = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    ? 'এই লিংকটি স্থানীয় ডেমোর জন্য। অন্যকে পাঠাতে হোস্ট করা পাতায় লিংক বানান।'
-    : 'লিংকটি কপি করে প্রাপককে পাঠান।';
+  shareStatus.textContent = location.protocol === 'file:' ? 'স্থানীয় লিংক। পাঠানোর জন্য লাইভ সাইটে খুলুন।' : '';
   shareLink.focus();
   shareLink.select();
 });
-byId('preview-gift').addEventListener('click', () => {
+byId('preview-gift').onclick = () => {
   const draft = readDraft();
-  if (draft) openGift(draft);
-});
-byId('copy-link').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(shareLink.value);
-    shareStatus.textContent = 'লিংক কপি হয়েছে।';
-  } catch {
-    shareLink.focus();
-    shareLink.select();
-    const copied = document.execCommand('copy');
-    shareStatus.textContent = copied ? 'লিংক কপি হয়েছে।' : 'লিংকটি নির্বাচন করা আছে। এখান থেকে কপি করুন।';
-  }
-});
+  if (draft) begin(draft, true);
+};
+byId('copy-link').onclick = () => share(shareLink.value, shareStatus, true);
+byId('send').onclick = () => share(shareLink.value, shareStatus);
+byId('share').onclick = () => share(urlFor(wish), byId('status'));
+byId('read').onclick = () => letter(0);
+byId('previous').onclick = () => letter(page - 1);
+byId('next').onclick = () => page === 2 ? finish() : letter(page + 1);
+byId('replay').onclick = () => begin(wish, preview);
+byId('back').onclick = () => {
+  if (!preview && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  show('welcome');
+  if (preview) compose();
+};
+byId('demo').onclick = () => begin(sample);
+byId('compose').onclick = compose;
+byId('write').onclick = compose;
+document.querySelector('[data-close]').onclick = () => composer.close();
+byId('sound').onclick = (event) => {
+  const button = event.currentTarget;
+  const enabled = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(enabled));
+  button.textContent = enabled ? 'শব্দ বন্ধ' : 'শব্দ চালু';
+  fireworks.sound.set(enabled);
+};
+fireworks.loop(false);
+fireworks.lively(0);
+if (!lessMotion.matches) fireworks.start();
+window.addEventListener('hashchange', route);
+route();

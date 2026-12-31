@@ -4,90 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#190c10">
-  <meta name="description" content="বাংলায় নববর্ষের উপহার খুলুন, আতশবাজি দেখুন এবং প্রিয়জনকে নিজের শুভেচ্ছা পাঠান।">
+  <meta name="description" content="তারাভরা আকাশে প্রিয়জনের নাম আর নতুন বছরের তিনটি চিঠি।">
   <link rel="preload" href="assets/solaimanlipi-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <title>বর্ষবরণ ২০২৭ — নববর্ষের শুভেচ্ছা</title>
 </head>
 <body>
-  <header class="masthead">
-    <div class="container header-row">
-      <a class="brand" href="#top" aria-label="বর্ষবরণ, প্রথম পাতা">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>বর্ষবরণ</span>
-      </a>
-      <nav aria-label="প্রধান মেনু">
-        <a href="#countdown">ক্ষণগণনা</a>
-        <button class="nav-action" type="button" data-compose>শুভেচ্ছা লিখুন <span aria-hidden="true">↗</span></button>
-      </nav>
-    </div>
+  <div class="night" aria-hidden="true">
+    <canvas id="scene"></canvas>
+    <canvas id="fx"></canvas>
+  </div>
+  <header>
+    <span>✦ বর্ষবরণ ২০২৭</span>
+    <button id="sound" aria-pressed="false">শব্দ চালু</button>
   </header>
-
-  <main class="container" id="top">
-    <section class="invitation" aria-labelledby="page-title">
-      <div class="paper-wrap">
-        <article class="paper">
-          <div class="paper-border" aria-hidden="true"></div>
-          <div class="paper-content">
-            <div class="flourish" aria-hidden="true"><span>✧</span><b>✦</b><span>✧</span></div>
-            <p class="edition">১ জানুয়ারি <span aria-hidden="true">◆</span> ২০২৭</p>
-            <h1 id="page-title">শুভ নববর্ষ<span class="year">২০২৭</span></h1>
-            <div class="ink-rule" aria-hidden="true">❧</div>
-            <p class="dedication" id="dedication">নতুন বছরের প্রথম আলোয়,</p>
-            <p class="intro">পুরোনো দিনের স্মৃতি সঙ্গে থাকুক।<br>নতুন বছর ভরে উঠুক আনন্দ আর আপনজনের ভালোবাসায়।</p>
-            <button class="button button-wine" id="open-gift" type="button"><span aria-hidden="true">✦</span> উপহার খুলুন</button>
-          </div>
-        </article>
-        <div class="wax" aria-hidden="true"><span>✦</span></div>
-      </div>
-
-      <figure class="royal-view">
-        <img src="assets/palace.webp" alt="রাতের আকাশে সোনালি আতশবাজি আর নদীর ধারে আলোকিত প্রাসাদ" fetchpriority="high" width="960" height="1200">
-        <div class="picture-border" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <figcaption>
-          <button class="picture-action" id="open-sky" type="button"><span aria-hidden="true">✦</span> আতশবাজি দেখুন <span aria-hidden="true">↗</span></button>
-        </figcaption>
-      </figure>
+  <main>
+    <section id="welcome">
+      <p class="ornament">তোমার জন্য তিনটি চিঠি</p>
+      <h1>শুভ নববর্ষ<br><span>২০২৭</span></h1>
+      <button class="button primary" id="compose">শুভেচ্ছা লিখুন <span>↗</span></button>
+      <button class="link" id="demo">একটি নমুনা দেখুন</button>
     </section>
-
-    <section class="countdown" id="countdown" aria-labelledby="countdown-title">
-      <div class="countdown-intro">
-        <div class="clock-icon" aria-hidden="true"></div>
-        <div>
-          <h2 id="countdown-title">নতুন বছরের অপেক্ষায়</h2>
-          <p id="countdown-caption">পহেলা জানুয়ারি, বাংলাদেশ সময়</p>
+    <section id="opening" hidden>
+      <p class="ornament">আজকের আকাশ তোমার</p>
+      <h2 id="name"></h2>
+      <button class="button primary" id="read">প্রথম চিঠি খোলো ✧</button>
+    </section>
+    <section id="letters" hidden>
+      <article class="dialog-body" aria-live="polite">
+        <p class="edition" id="number"></p>
+        <h2 id="subject"></h2>
+        <p id="note"></p>
+        <p id="signature"></p>
+        <div class="dialog-actions">
+          <button class="button button-outline" id="previous">আগের চিঠি</button>
+          <button class="button button-wine" id="next">পরের চিঠি</button>
         </div>
+      </article>
+    </section>
+    <section id="final" hidden>
+      <p class="ornament" id="dear"></p>
+      <h2>শুভ নববর্ষ ২০২৭</h2>
+      <p>এই বছর তোমার হাসির কারণ গুনতে গিয়ে<br>যেন বারবার গুনতে ভুল হয়।</p>
+      <div class="dialog-actions">
+        <button class="button primary" id="share">শেয়ার করুন ↗</button>
+        <button class="link" id="write">নিজের চিঠি লিখুন</button>
       </div>
-      <dl class="clock" aria-label="নববর্ষ আসতে বাকি">
-        <div><dd id="days">০০</dd><dt>দিন</dt></div>
-        <div><dd id="hours">০০</dd><dt>ঘণ্টা</dt></div>
-        <div><dd id="minutes">০০</dd><dt>মিনিট</dt></div>
-        <div><dd id="seconds">০০</dd><dt>সেকেন্ড</dt></div>
-      </dl>
+      <button class="link" id="replay">আবার দেখুন</button>
+      <p id="status" role="status"></p>
     </section>
   </main>
-
-  <footer class="container footer">
-    <span>✦ &nbsp; বর্ষবরণ ২০২৭</span>
-    <button class="text-button" type="button" data-compose>প্রিয়জনকে শুভেচ্ছা পাঠান <span aria-hidden="true">↗</span></button>
-  </footer>
-
-  <dialog class="paper-dialog" id="gift-dialog" aria-labelledby="gift-title">
-    <div class="dialog-body">
-      <button class="close" type="button" data-close aria-label="উপহার বন্ধ করুন">×</button>
-      <div class="flourish" aria-hidden="true"><span>✧</span><b>✦</b><span>✧</span></div>
-      <p class="edition">নববর্ষের উপহার</p>
-      <h2 id="gift-title" tabindex="-1">প্রিয় আপনজন,</h2>
-      <p id="gift-message" class="gift-message"></p>
-      <p id="gift-sender" class="gift-sender" hidden></p>
-      <div class="ink-rule" aria-hidden="true">❧</div>
-      <div class="dialog-actions">
-        <button class="button button-wine" id="gift-sky" type="button">আকাশে নাম দেখুন</button>
-        <button class="button button-outline" type="button" data-compose>নিজের শুভেচ্ছা লিখুন</button>
-      </div>
-    </div>
-  </dialog>
-
+  <button class="link" id="back" hidden>← ফিরে যান</button>
   <dialog class="paper-dialog" id="compose-dialog" aria-labelledby="compose-title">
     <div class="dialog-body">
       <button class="close" type="button" data-close aria-label="শুভেচ্ছা লেখা বন্ধ করুন">×</button>
@@ -98,45 +65,21 @@
           <label>প্রাপকের নাম <input name="to" maxlength="36" placeholder="যেমন, নীলা" required></label>
           <label>আপনার নাম <input name="from" maxlength="36" placeholder="ঐচ্ছিক"></label>
         </div>
-        <label>আপনার বার্তা <textarea name="message" rows="3" maxlength="240" placeholder="ঐচ্ছিক"></textarea></label>
+        <label>শেষ চিঠিতে আপনার কথা <textarea name="message" rows="3" maxlength="240" placeholder="খালি রাখলে তৈরি চিঠি যাবে"></textarea></label>
         <div class="dialog-actions">
           <button class="button button-wine" type="submit">শুভেচ্ছার লিংক বানান</button>
-          <button class="button button-outline" id="preview-gift" type="button">উপহার দেখে নিন</button>
+          <button class="button button-outline" id="preview-gift" type="button">আগে দেখে নিন</button>
         </div>
         <div id="share-result" class="share-result" hidden>
           <label>শুভেচ্ছার লিংক <input id="share-link" type="text" readonly spellcheck="false"></label>
-          <button class="text-button" id="copy-link" type="button">লিংক কপি করুন</button>
+          <button class="text-button" id="copy-link" type="button">লিংক কপি করুন</button> <button class="button button-wine" id="send" type="button">শেয়ার করুন</button>
           <p id="share-status" role="status"></p>
         </div>
       </form>
     </div>
   </dialog>
 
-  <dialog class="sky-dialog" id="sky-dialog" aria-labelledby="sky-title">
-    <div class="sky-bar">
-      <h2 id="sky-title" tabindex="-1">আতশবাজির আকাশ</h2>
-      <button class="close" type="button" data-close aria-label="আতশবাজি বন্ধ করুন">×</button>
-    </div>
-    <div class="sky-stage" role="img" id="sky-stage" aria-label="নববর্ষের আতশবাজি">
-      <canvas id="scene"></canvas>
-      <canvas id="fx"></canvas>
-    </div>
-    <div class="sky-controls">
-      <button type="button" id="replay">আবার দেখুন</button>
-      <button type="button" id="pause" aria-pressed="false">বিরতি দিন</button>
-      <button type="button" id="sound" aria-pressed="false">শব্দ চালু</button>
-      <label>আতশবাজি
-        <select id="shell">
-          <option value="willow">সোনালি ঝরনা</option>
-          <option value="ring">আলোর বলয়</option>
-          <option value="heart">হৃদয়</option>
-        </select>
-      </label>
-      <button type="button" id="launch">ওড়ান <span aria-hidden="true">✦</span></button>
-    </div>
-  </dialog>
-
   <script src="fireworks.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </body>
 </html>
